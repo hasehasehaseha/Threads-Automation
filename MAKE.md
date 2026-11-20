@@ -48,3 +48,9 @@ AI_HISTORY_ENABLED=trueでは、既存POST /api/generation/claimが1組の通常
 
 ## 2026-10-27：Makeの旧OpenAIモジュールもSol6.1へ統一（完了）
 ユーザー依頼によりMake10028014のOpenAI ResponsesモジュールModelをgpt-6-solからgpt-6.1-solへ変更。モジュールSave→シナリオSave成功表示→ページ再読み込み→Editで再確認し、gpt-6.1-sol (system)の保存を確認。Active15分・接続・プロンプト・フィルター等は変更せず、Run onceは実行していません。現行AI_HISTORY_ENABLED=trueの投稿生成は引き続きCloudflareのai_config(gpt-6.1-sol)を使用し、Makeの旧OpenAIモジュールはjob:nullフィルターにより未実行です。Proof ../Threads-Automation-make-sol61-saved.png。Make4deliverable。
+
+## 2026-11-20：復旧後の接続先と認証
+現在のStudio： https://danbara-threads-studio.kakudo-kintai.workers.dev/
+Cloudflareアカウントのworkers.devサブドメイン変更により、旧hasegawaayato.workers.devは使用できません。AIシナリオ10028014のclaim/result、通知10037777のnotification-claim/resultを新URLに更新済みです。
+接続名はAI「Danbara AI Drafts - kakudo」、通知「Danbara Automation - kakudo」。許可先は新StudioのHTTPS originのみ。専用キー2本をCloudflareとMakeで更新済みで、古い接続名のキーは失効しています。秘密キーは文書・コードには保存しません。
+両シナリオRun once正常終了後、AI15分間隔・Gmail毎日12/18時をActiveへ再開しました。旧投稿配信10021080は停止したままで、新URLや新キーには更新していません。予約投稿は引き続きCloudflareの毎分Cronです。
