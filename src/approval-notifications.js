@@ -1,6 +1,6 @@
 export function notificationEmail(n){
  const test=n.kind==='test',title=(test?'【接続テスト】':'【要承認】')+'Threads Studio '+n.target_date+'の投稿確認';
- const text=(test?'これは通知メールの接続テストです。実際の承認状況にかかわらず送信しています。':'明日（'+n.target_date+'）の承認済み・予約が有効な投稿が0件です。このままでは明日の自動投稿が行われません。下書きがない場合は生成・作成も必要です。')+'\n\nThreads Studioで確認・承認してください。\nhttps://danbara-threads-studio.hasegawaayato.workers.dev/\n\n'+(test?'通常通知は前日の12:00、18:00（日本時間）に、それぞれ承認済みが0件の場合のみ送信します。':n.slot+'時（日本時間）の確認。1件でも有効な予約があれば通知しません。')+'\nこのメールへの返信では承認されません。';
+ const text=(test?'これは通知メールの接続テストです。実際の承認状況にかかわらず送信しています。':'明日（'+n.target_date+'）の承認済み・予約が有効な投稿が0件です。このままでは明日の自動投稿が行われません。下書きがない場合は生成・作成も必要です。')+'\n\nThreads Studioで確認・承認してください。\nhttps://danbara-threads-studio.kakudo-kintai.workers.dev/\n\n'+(test?'通常通知は前日の12:00、18:00（日本時間）に、それぞれ承認済みが0件の場合のみ送信します。':n.slot+'時（日本時間）の確認。1件でも有効な予約があれば通知しません。')+'\nこのメールへの返信では承認されません。';
  return {id:n.id,claim_id:n.claim_id,to:n.recipient,subject:title,text};
 }
 export function notificationSettings(data){

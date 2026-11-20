@@ -2,7 +2,7 @@
 
 更新: 2026-10-24
 
-本番: https://danbara-threads-studio.hasegawaayato.workers.dev/
+本番: https://danbara-threads-studio.kakudo-kintai.workers.dev/
 
 ## 毎日の操作
 1. 管理画面へログインし、投稿方針で読者・キーワード・確認済み情報を保存します。「プロンプト」で指示を作り、3投稿の使い分けを保存します。
