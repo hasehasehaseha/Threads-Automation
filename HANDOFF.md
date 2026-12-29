@@ -310,3 +310,5 @@ Cloudflare Workersのfetchはredirect:'error'非対応でMetaへの送信前に�
 - 新しい下書きフォームに管理者専用「保存して承認・予約」submitを追加。既存posts create/editの戻りID/versionで既存approve APIを呼ぶ。API側の管理者・時刻・重複・件数制約を維持。DB変更・新権限なし。
 - 予約時は未来の日本時間日時を事前検証。処理中はフォーム操作をロック。承認失敗時は保存済みpostをeditingに保持して次回はeditし、重複createを回避。通常の下書き保存・日時未指定は維持。
 - 90テスト通過（追加4件：日時事前検証、保存後version承認、承認失敗後同じdraft再利用、通常保存）。公開テストや既存投稿の予約変更は未実施。
+- 本番反映完了：0f16506、Deploy #42 SUCCESS https://github.com/hasehasehaseha/Threads-Automation/actions/runs/52457103703 。CIで90テストとdry-run・配信成功。
+- Studioを更新し自動ログイン復元、管理者フォームに両保存ボタン表示を確認。確認用本文だけ入力し日時空欄の新ボタンを押して「予約するには、未来の投稿日時を指定してください。」を確認。検証は保存処理前に停止、確認用入力は新規入力に戻るで消去。既存予約の編集・承認・公開は実行していません。実予約はモックAPIテストで検証。
