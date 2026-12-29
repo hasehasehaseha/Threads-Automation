@@ -292,3 +292,15 @@ Cloudflare Workersのfetchはredirect:'error'非対応でMetaへの送信前に�
 - AI Runonce21:46JST completed, notificationRunonce21:48JST completed; normalcompletion noerrors. No manuallyqueuedtestemail, no manualThreadspost. Notificationflowcanfilterempty outside12/18; resultmodulewasconfigured but notforcedsend. ActivatedGmailscenarioDaily12/18 andAIscenarioEvery15min, bothActiveconfirmed. Account'snotificationStudioenabled remainedON, recipientunchanged.
 - Source2376cf9 updates notificationEmaillink + SETUPproductionURL.86Node testsPASS; GitHubmanualdeploy40SUCCESS https://github.com/hasehasehaseha/Threads-Automation/actions/runs/44736671198 . CFSecretrotations deployedaftercode sameversion sources maintained.
 - Proofs ../Threads-Automation-recovered-ai-active.png, ../Threads-Automation-recovered-gmail-active.png, ../Threads-Automation-recovered-studio.png. FinalStudio3logged/deliverable, Make1Gmailactive/deliverable. TempCloudflare2/AI5/GitHub6/Connections8closed. In-memorynewkeys cleared aftersave. All recoverywork complete. Futureuse newURL, oldbookmarks invalid.
+
+## 2026-11-30：Makeの定期処理を停止（完了）
+- 今後の生成初期設定を1日1件・22:00 JSTへStudio UIで保存。既存の依頼・下書き・承認済み予約は変更していません。
+- ユーザーの指示でMake AIシナリオ10028014をInactiveへ変更し確認。続けてGmail通知も停止許可を受け、10037777をInactiveへ変更し確認。再開しないでください。Gmail通知のStudio内設定は変更せず、Makeの実行を停止しています。
+- Make組織1668996のダッシュボードで残り18/1000クレジット、982使用、リセットまで20日を確認（停止直前）。有料プランへの変更、Run once、投稿の生成・承認・公開は実行していません。
+- 予約公開はCloudflare src/worker.js scheduled -> src/scheduler.js publishDue -> Supabase claim_due_post -> Threads API。wrangler.jsoncでAUTOMATION_ENABLED=true、毎分cron設定を確認。Make停止は予約公開を停止しません。未承認下書きは公開対象外です。
+
+## 投稿時刻の選択改善・一覧内編集（本番反映待ち）
+- 投稿フォームのdatetime-localを日付・時・分の独立入力へ置換。時0〜23、分は5分刻み、1分刻みチェックあり。22:00ショートカットと日時クリア。保存形式は既存planned（日本時間）を維持。既存の端数分は自動的に1分刻みにして丸めず編集可能。
+- 投稿一覧の編集は同じカード内にフォームを開き、本文・テーマ・日時の変更とキャンセルに対応。保存後は元カードの相対表示位置と全文展開を維持。既存の承認・予約処理は変更しない。
+- 86既存テスト通過、JS構文・diff確認済み。ブラウザーからローカル127.0.0.1:4173への接続はタイムアウトしたため、UI動作確認は未完了。確認用ローカルサーバーは停止済み（本番未接続のモックのみ）。
+- GitHubのアプリ内ブラウザーは未ログイン。本番反映にはログイン後にdeploy.ymlをmainで実行し、成功後Studioで時刻入力・一覧内編集を確認する必要あり。

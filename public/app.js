@@ -1,3 +1,4 @@
+import {setupPostSchedule} from './post-schedule.js';
 import {setupApprovalNotifications} from './approval-notifications.js';
 import {setupPostList} from './post-list.js';
 import {setupGenerationStudio} from './generation-settings.js';
@@ -5,6 +6,7 @@ import {setupPromptStudio} from './prompts.js';
 import {setupAiSettings} from './ai-settings.js';
 import {setupBulkApproval} from './bulk-approval.js';
 const $=s=>document.querySelector(s);let config,state=null,editing=null,authEpoch=0,refreshing=null,signingOut=false;
+const postSchedule=setupPostSchedule($('#post-form'));
 const msg=t=>$('#status').textContent=t;
 const labels={draft:'下書き',scheduled:'承認済み・予約待ち',publishing:'公開処理中',published:'公開済み',failed:'失敗',needs_review:'要確認'};
 const when=t=>t?new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'short',timeStyle:'short'}).format(new Date(t))+' JST':'日時未指定';
@@ -24,7 +26,24 @@ function addTrashAction(card,p){
   const box=document.createElement('div'),note=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');box.className='trash-confirm';note.textContent='この投稿をごみ箱へ移動します。予約済みの場合は予約も解除します。後から下書きに戻せます。';yes.type=no.type='button';yes.className='danger';yes.textContent='ごみ箱へ移動';no.textContent='やめる';no.onclick=()=>box.remove();yes.onclick=safe(async()=>{yes.disabled=no.disabled=true;try{await perform('trash');}finally{yes.disabled=no.disabled=false;}});box.append(note,yes,no);b.parentElement.append(box);
  };card.append(b);
 }
-function renderPostCard(p){if(p.deleted_at){const a=item((p.topic||'テーマ未設定')+' · ごみ箱',p.body),meta=document.createElement('p');meta.className='post-meta';meta.textContent='削除日時：'+when(p.deleted_at);a.append(meta);addTrashAction(a,p);return a;}const a=item((p.topic||'テーマ未設定')+' · '+labels[p.status],p.body);const meta=document.createElement('p');meta.className='post-meta';meta.textContent=when(p.scheduled_at)+(p.last_error?' · '+p.last_error:'');a.append(meta);if(p.status==='draft'||(p.status==='scheduled'&&state.member.role==='admin')){const b=document.createElement('button');b.textContent='編集';b.onclick=()=>{editing=p;const f=$('#post-form');f.elements.body.value=p.body;f.elements.topic.value=p.topic;f.elements.planned.value=p.scheduled_at?new Date(new Date(p.scheduled_at).valueOf()+9*3600000).toISOString().slice(0,16):'';f.scrollIntoView();};a.append(b);}if(state.member.role==='admin'&&['draft','scheduled'].includes(p.status)){const b=document.createElement('button');b.textContent=p.status==='draft'?'承認して予約':'予約を取り消す';b.onclick=safe(async()=>{b.disabled=true;try{await api('posts',{id:p.id,version:p.version,action:p.status==='draft'?'approve':'cancel'});await reload();msg('更新しました。');}finally{b.disabled=false;}});a.append(b);}if(state.member.role==='admin'&&['draft','scheduled'].includes(p.status)){const now=document.createElement('button');now.textContent='今すぐ投稿';now.disabled=!state.immediateEnabled;now.title=state.immediateEnabled?'確認後にThreadsへ公開します':'即時投稿は接続準備中です';now.onclick=safe(async()=>{if(!confirm('@neis_hiroshima に今すぐ公開します。予約済みの場合は予約を置き換えます。'+String.fromCharCode(10,10)+p.body))return;now.disabled=true;msg('公開処理中です。再度押さずにお待ちください。');try{await api('publish-now',{id:p.id,version:p.version});await reload();msg('Threadsへ公開しました。');}catch(error){await reload();throw error;}});a.append(now);}if(['draft','scheduled'].includes(p.status))addTrashAction(a,p);return a;}
+function openInlinePostEditor(card,p,button){
+ if(card.querySelector('.inline-post-editor'))return;
+ const form=document.createElement('form');form.className='inline-post-editor';
+ form.innerHTML='<h3>この投稿を編集</h3><label>テーマ<input name="topic" maxlength="100"></label><label>投稿文<textarea name="body" required maxlength="1000"></textarea></label>';
+ form.append($('#post-form .post-schedule').cloneNode(true));
+ const schedule=setupPostSchedule(form);form.elements.body.value=p.body;form.elements.topic.value=p.topic||'';
+ schedule.set(p.scheduled_at?new Date(new Date(p.scheduled_at).valueOf()+9*3600000).toISOString().slice(0,16):'');
+ const actions=document.createElement('div'),save=document.createElement('button'),cancel=document.createElement('button'),error=document.createElement('p');actions.className='actions';save.type='submit';save.className='primary';save.textContent='変更を保存';cancel.type='button';cancel.textContent='キャンセル';error.setAttribute('role','status');
+ actions.append(save,cancel);form.append(actions,error);button.disabled=true;
+ cancel.onclick=()=>{form.remove();button.disabled=false;button.focus({preventScroll:true});};
+ form.onsubmit=async e=>{e.preventDefault();save.disabled=cancel.disabled=true;error.textContent='保存しています…';
+  try{const data=Object.fromEntries(new FormData(form));await api('posts',{...data,action:'edit',id:p.id,version:p.version,settings_id:state.settings?.id||null});
+   const top=card.getBoundingClientRect().top;await reload();const next=document.querySelector('[data-post-id="'+p.id+'"]');if(next){const details=next.querySelector('details');if(details)details.open=true;window.scrollBy(0,next.getBoundingClientRect().top-top);}msg('変更を保存しました。');
+  }catch(err){error.textContent=err.message;save.disabled=cancel.disabled=false;}
+ };
+ (card.querySelector('details')||card).append(form);
+}
+function renderPostCard(p){if(p.deleted_at){const a=item((p.topic||'テーマ未設定')+' · ごみ箱',p.body),meta=document.createElement('p');meta.className='post-meta';meta.textContent='削除日時：'+when(p.deleted_at);a.append(meta);addTrashAction(a,p);return a;}const a=item((p.topic||'テーマ未設定')+' · '+labels[p.status],p.body);const meta=document.createElement('p');meta.className='post-meta';meta.textContent=when(p.scheduled_at)+(p.last_error?' · '+p.last_error:'');a.append(meta);if(p.status==='draft'||(p.status==='scheduled'&&state.member.role==='admin')){const b=document.createElement('button');b.textContent='編集';b.onclick=()=>{openInlinePostEditor(a,p,b);};a.append(b);}if(state.member.role==='admin'&&['draft','scheduled'].includes(p.status)){const b=document.createElement('button');b.textContent=p.status==='draft'?'承認して予約':'予約を取り消す';b.onclick=safe(async()=>{b.disabled=true;try{await api('posts',{id:p.id,version:p.version,action:p.status==='draft'?'approve':'cancel'});await reload();msg('更新しました。');}finally{b.disabled=false;}});a.append(b);}if(state.member.role==='admin'&&['draft','scheduled'].includes(p.status)){const now=document.createElement('button');now.textContent='今すぐ投稿';now.disabled=!state.immediateEnabled;now.title=state.immediateEnabled?'確認後にThreadsへ公開します':'即時投稿は接続準備中です';now.onclick=safe(async()=>{if(!confirm('@neis_hiroshima に今すぐ公開します。予約済みの場合は予約を置き換えます。'+String.fromCharCode(10,10)+p.body))return;now.disabled=true;msg('公開処理中です。再度押さずにお待ちください。');try{await api('publish-now',{id:p.id,version:p.version});await reload();msg('Threadsへ公開しました。');}catch(error){await reload();throw error;}});a.append(now);}if(['draft','scheduled'].includes(p.status))addTrashAction(a,p);return a;}
 
 async function reload(){const epoch=authEpoch,next=await api('state');if(epoch!==authEpoch)throw new Error('ログイン状態が変わりました。');state=next;$('#workspace').hidden=false;$('#login').hidden=true;$('#logout').hidden=false;$('#role').textContent=state.member.role==='admin'?'管理者':'編集スタッフ';$('#save-settings').disabled=state.member.role!=='admin';if(state.settings)for(const[k,v]of Object.entries(state.settings.content)){const el=$('#settings-form').elements.namedItem(k);if(el)el.value=v;}
  postList.render();

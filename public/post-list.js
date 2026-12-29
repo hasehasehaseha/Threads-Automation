@@ -22,7 +22,7 @@ export function setupPostList({renderCard,getState,show,api,safe,msg,reload,when
   const cards=$('#post-list-cards');cards.replaceChildren();const pagePosts=matches.slice((page-1)*size,page*size),canBulk=group==='draft'&&getState()?.member.role==='admin';
   for(const p of pagePosts){
    const a=renderCard(p),body=a.querySelector('.post-body'),excerpt=document.createElement('p'),details=document.createElement('details'),summary=document.createElement('summary'),actions=document.createElement('div');
-   a.classList.add('compact-post');excerpt.className='post-excerpt';excerpt.textContent=body.textContent;summary.textContent='全文・操作を開く';actions.className='actions';for(const b of [...a.children].filter(el=>el.tagName==='BUTTON'))actions.append(b);details.append(summary,body);if(actions.children.length)details.append(actions);a.append(excerpt,details);if(canBulk)a.prepend(bulk.checkbox(p));cards.append(a);
+   a.dataset.postId=p.id;a.classList.add('compact-post');excerpt.className='post-excerpt';excerpt.textContent=body.textContent;summary.textContent='全文・操作を開く';actions.className='actions';for(const b of [...a.children].filter(el=>el.tagName==='BUTTON'))actions.append(b);details.append(summary,body);if(actions.children.length)details.append(actions);a.append(excerpt,details);if(canBulk)a.prepend(bulk.checkbox(p));cards.append(a);
   }
   if(!matches.length){const empty=document.createElement('p');empty.className='post-empty';empty.textContent='この条件に一致する投稿はありません。';cards.append(empty);}
   $('#post-page-label').textContent=page+' / '+pages+'ページ';$('#post-page-prev').disabled=page===1;$('#post-page-next').disabled=page===pages;
